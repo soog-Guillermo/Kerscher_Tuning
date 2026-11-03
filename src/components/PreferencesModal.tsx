@@ -1,0 +1,97 @@
+import {useState} from 'react';
+import {useShop, COUNTRIES, CURRENCIES, LANGUAGES, type Preferences} from '../store';
+
+export default function PreferencesModal() {
+  const {preferences, setPreferences, setModal, announce} = useShop();
+  const [form, setForm] = useState<Preferences>(preferences);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPreferences(form);
+    const country = COUNTRIES.find(c => c.code === form.country)?.name || form.country;
+    announce(`Preferencias guardadas: ${country} · ${form.currency}`);
+    setModal(null);
+  };
+
+  const handleCountryChange = (countryCode: string) => {
+    const found = COUNTRIES.find(c => c.code === countryCode);
+    setForm(prev => ({
+      ...prev,
+      country: countryCode,
+      currency: found ? found.defaultCurrency : prev.currency
+    }));
+  };
+
+  return (
+    <div className="preferences-dialog">
+      <div className="dialog-head">
+        <h2 id="dialog-title">Preferencias</h2>
+        <button type="button" className="close-btn" onClick={() => setModal(null)} aria-label="Cerrar modal">
+          ×
+        </button>
+      </div>
+
+      <form onSubmit={handleSave} className="preferences-form">
+        <div className="pref-field">
+          <label htmlFor="pref-country">Destino del envío</label>
+          <div className="select-wrap">
+            <select
+              id="pref-country"
+              value={form.country}
+              onChange={e => handleCountryChange(e.target.value)}
+            >
+              {COUNTRIES.map(c => (
+                <option key={c.code} value={c.code}>
+                  {c.flag} {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="pref-field">
+          <label htmlFor="pref-currency">Moneda</label>
+          <div className="select-wrap">
+            <select
+              id="pref-currency"
+              value={form.currency}
+              onChange={e => setForm(prev => ({ ...prev, currency: e.target.value }))}
+            >
+              {Object.entries(CURRENCIES).map(([code, cur]) => (
+                <option key={code} value={code}>
+                  {cur.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="pref-field">
+          <label htmlFor="pref-lang">Idioma</label>
+          <div className="select-wrap">
+            <select
+              id="pref-lang"
+              value={form.language}
+              onChange={e => setForm(prev => ({ ...prev, language: e.target.value }))}
+            >
+              {LANGUAGES.map(l => (
+                <option key={l.code} value={l.code}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="pref-actions">
+          <button type="button" className="light" onClick={() => setModal(null)}>
+            CANCELAR
+          </button>
+          <button type="submit" className="button orange-btn">
+            GUARDAR
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
