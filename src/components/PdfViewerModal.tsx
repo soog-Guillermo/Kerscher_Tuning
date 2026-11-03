@@ -71,10 +71,10 @@ export default function PdfViewerModal() {
           Cerrar
         </button>
         <button type="button" className="light" onClick={handlePrint}>
-          🖨️ Imprimir documento
+          Imprimir documento
         </button>
         <button type="button" className="button orange-btn" onClick={handleDownloadFile}>
-          📥 Guardar archivo (.txt / .pdf)
+          Guardar archivo
         </button>
       </div>
     </div>

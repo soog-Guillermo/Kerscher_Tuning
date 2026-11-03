@@ -9,7 +9,7 @@ export default function PreferencesModal() {
     e.preventDefault();
     setPreferences(form);
     const country = COUNTRIES.find(c => c.code === form.country)?.name || form.country;
-    announce(`Preferencias guardadas: ${country} · ${form.currency}`);
+    announce({kind:'success',title:'Preferencias actualizadas',text:`Envíos y precios según ${country} · ${form.currency}.`});
     setModal(null);
   };
 

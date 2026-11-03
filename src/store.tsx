@@ -54,13 +54,16 @@ function read<T>(key:string,fallback:T):T{try{return JSON.parse(localStorage.get
 function persist(key:string,value:unknown){try{localStorage.setItem(key,JSON.stringify(value));}catch{/* Private browsing can disable storage. */}}
 export function cleanCart(value:unknown):Cart {if(!value||typeof value!=='object'||Array.isArray(value))return {};return Object.fromEntries(Object.entries(value).filter(([id,n])=>productById.has(Number(id))&&Number.isInteger(n)&&Number(n)>0&&Number(n)<=99));}
 
+export type NoticeKind='cart'|'success'|'warn'|'error'|'info';
+export type Notice={kind:NoticeKind;title:string;text:string;href?:string;hrefLabel?:string};
+
 function useStore(){
  const [cart,setCart]=useState<Cart>(()=>cleanCart(read('kerscher-cart',{})));
  const [vehicle,setVehicle]=useState<Vehicle|null>(()=>{const v=read<Vehicle|null>('kerscher-vehicle',null);return v&&typeof v.brand==='string'&&typeof v.model==='string'?v:null;});
  const [favorites,setFavorites]=useState<number[]>(()=>{const v=read<unknown>('kerscher-favorites',[]);return Array.isArray(v)?v.filter(id=>Number.isInteger(id)&&productById.has(id)):[]});
  const [preferences,setPreferencesState]=useState<Preferences>(()=>read<Preferences>('kerscher-preferences',{country:'PE',currency:'USD',language:'es'}));
  const [activePdf,setActivePdf]=useState<PdfDocumentData|null>(null);
- const [message,setMessage]=useState(''),[modal,setModal]=useState<'vehicle'|'help'|'preferences'|'pdf'|null>(null);
+ const [notice,setNotice]=useState<Notice|null>(null),[modal,setModal]=useState<'vehicle'|'help'|'preferences'|'pdf'|null>(null);
  const [draft,setDraft]=useState<Delivery>(()=>{
    const savedPref = read<Preferences>('kerscher-preferences', {country:'PE', currency:'USD', language:'es'});
    const savedCountry = COUNTRIES.find(c=>c.code === savedPref.country)?.name || 'Perú';
@@ -74,7 +77,13 @@ function useStore(){
  useEffect(()=>persist('kerscher-preferences',preferences),[preferences]);
  useEffect(()=>()=>clearTimeout(timer.current),[]);
 
- const announce=(s:string)=>{setMessage(s);clearTimeout(timer.current);timer.current=setTimeout(()=>setMessage(''),6000);};
+ const announce=(payload:Notice|string)=>{
+   const next:Notice=typeof payload==='string'?{kind:'info',title:'Aviso del taller',text:payload}:payload;
+   setNotice(next);
+   clearTimeout(timer.current);
+   timer.current=setTimeout(()=>setNotice(null),7000);
+ };
+ const clearNotice=()=>{clearTimeout(timer.current);setNotice(null);};
  
  const setPreferences = (next: Preferences) => {
    setPreferencesState(next);
@@ -105,14 +114,69 @@ function useStore(){
    return curr.prefix ? `${curr.symbol} ${formatted}` : `${formatted} ${curr.symbol}`;
  };
 
- const add=(id:number,n=1)=>{const p=productById.get(id);if(!p)return;setCart(c=>({...c,[id]:Math.min(99,p.stock,(c[id]||0)+n)}));announce(`${p.name}: añadido a la cesta.`);};
- const change=(id:number,n:number)=>setCart(c=>{const next={...c};if(n<=0)delete next[id];else next[id]=Math.min(99,productById.get(id)?.stock??99,n);return next;});
+ const add=(id:number,n=1)=>{
+   const p=productById.get(id);
+   if(!p){
+     announce({kind:'error',title:'Referencia no encontrada',text:'Esa pieza no está en el catálogo de demostración.'});
+     return;
+   }
+   if(p.stock<=0){
+     announce({kind:'error',title:'Sin existencias',text:`${p.name} no tiene unidades de demostración ahora.`});
+     return;
+   }
+   let added=0;
+   let blocked=false;
+   setCart(c=>{
+     const current=c[id]||0;
+     if(current>=p.stock){
+       blocked=true;
+       return c;
+     }
+     const nextQty=Math.min(99,p.stock,current+n);
+     added=nextQty-current;
+     return {...c,[id]:nextQty};
+   });
+   if(blocked){
+     announce({kind:'warn',title:'Stock de demostración',text:`Ya tienes las ${p.stock} unidades disponibles de ${p.name}.`});
+     return;
+   }
+   const line=money(p.price*added);
+   announce({
+     kind:'cart',
+     title:added===1?'Pieza añadida a la cesta':`${added} unidades en la cesta`,
+     text:`${p.name} · ${line}. Revisa el pedido o sigue eligiendo componentes.`,
+     href:'#cesta',
+     hrefLabel:'Ver cesta'
+   });
+ };
+ const change=(id:number,n:number)=>{
+   const p=productById.get(id);
+   setCart(c=>{
+     const next={...c};
+     if(n<=0) delete next[id];
+     else next[id]=Math.min(99,p?.stock??99,n);
+     return next;
+   });
+   if(n<=0 && p){
+     announce({kind:'info',title:'Pieza retirada',text:`${p.name} ya no está en la cesta.`});
+   }
+ };
  const favorite=(id:number)=>{setFavorites(v=>v.includes(id)?v.filter(i=>i!==id):[...v,id]);};
  const subtotal=Object.entries(cart).reduce((s,[id,n])=>s+(productById.get(+id)?.price||0)*n,0);
- const confirm=()=>{setOrder({id:`DEMO-${Date.now().toString(36).toUpperCase()}`,items:Object.entries(cart),total:subtotal+15});setCart({});setDraft({name:'',surname:'',email:'',phone:'',address:'',city:'',postal:'',country:COUNTRIES.find(c=>c.code===preferences.country)?.name||'España',demo:false});location.hash='confirmacion';};
+ const confirm=()=>{
+   if(!Object.keys(cart).length || !draft.email || !draft.demo) return;
+   const id=`DEMO-${Date.now().toString(36).toUpperCase()}`;
+   const total=subtotal+15;
+   setOrder({id,items:Object.entries(cart),total});
+   setCart({});
+   persist('kerscher-cart',{});
+   setDraft({name:'',surname:'',email:'',phone:'',address:'',city:'',postal:'',country:COUNTRIES.find(c=>c.code===preferences.country)?.name||'España',demo:false});
+   clearNotice();
+   location.hash='confirmacion';
+ };
 
  return {
-   cart,vehicle,setVehicle,favorites,favorite,message,modal,setModal,draft,setDraft,order,subtotal,add,change,announce,confirm,
+   cart,vehicle,setVehicle,favorites,favorite,notice,clearNotice,modal,setModal,draft,setDraft,order,subtotal,add,change,announce,confirm,
    preferences,setPreferences,money,activePdf,openPdfModal,closePdfModal
  };
 }

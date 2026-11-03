@@ -385,7 +385,7 @@ export default function TechHelpModal() {
 
       <div className="dialog-footer">
         <button type="button" className="light" onClick={handleDownloadGlossary}>
-          📥 Descargar Glosario Completo (.txt)
+          Descargar glosario completo (.txt)
         </button>
         <button type="button" className="button orange-btn" onClick={() => setModal(null)}>
           Entendido, cerrar

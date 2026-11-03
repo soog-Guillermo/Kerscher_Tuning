@@ -1,1 +1,16 @@
-.card{position:relative}.visual{position:relative}.visual .favorite{position:absolute;top:8px;right:8px;width:44px;min-width:44px;min-height:44px;padding:5px;font-size:25px;background:white;color:#a93606;border:1px solid #d9dde0;box-shadow:0 2px 8px #0001}.badge{position:absolute;top:12px;left:12px;background:#b53c06;color:white;font-weight:800;padding:3px 8px;font-size:12px}.brand{color:#555c63;font-size:10px;text-transform:uppercase;letter-spacing:.3px;margin-bottom:10px}.prices{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.prices del{font-size:.85rem;color:#555c63}
+.card{position:relative}
+.visual{position:relative}
+.visual .favorite{
+  position:absolute;top:10px;right:10px;width:42px;min-width:42px;min-height:42px;padding:0;
+  background:rgba(255,255,255,.92);color:#b53c06;border:1px solid rgba(20,23,25,.08);
+  border-radius:50%;box-shadow:0 6px 16px rgba(20,23,25,.12);backdrop-filter:blur(8px)
+}
+.visual .favorite:hover{background:#fff;transform:scale(1.04)}
+.visual .favorite .ui-icon{width:18px;height:18px}
+.badge{
+  position:absolute;top:12px;left:12px;background:#b53c06;color:white;font-weight:800;
+  padding:4px 9px;font-size:11px;letter-spacing:.06em;border-radius:999px
+}
+.brand{color:#6a7178;font-size:11px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:10px;font-weight:700}
+.prices{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.prices del{font-size:.85rem;color:#6a7178}

@@ -1,6 +1,6 @@
 import {useRef,useState,type ReactNode} from 'react';
 import {productById} from '../data/catalog';
-import {Bread,Photo} from '../components/Visuals';
+import {Bread,Icon,Photo} from '../components/Visuals';
 import {useShop,COUNTRIES} from '../store';
 
 export function Steps({step}:{step:number}){
@@ -19,7 +19,7 @@ export function Totals({children}:{children?:ReactNode}){
   const {subtotal,money}=useShop();
   const shipping = subtotal ? 15 : 0;
   return (
-    <section className="panel">
+    <section className="panel order-summary">
       <h2>Resumen del pedido</h2>
       <div className="totals">
         <div>
@@ -44,7 +44,7 @@ export function Totals({children}:{children?:ReactNode}){
 export function Basket(){
   const {cart,change,money}=useShop();
   return (
-    <div className="container page">
+    <div className="container page checkout-page">
       <Bread>Cesta</Bread>
       <h1>CESTA DE COMPRA TÉCNICA</h1>
       <Steps step={0}/>
@@ -81,16 +81,17 @@ export function Basket(){
           </section>
           <aside>
             <Totals>
-              <a className="button full" href="#envio">Continuar con datos y envío →</a>
+              <a className="button full" href="#envio">Continuar al envío</a>
             </Totals>
             <p className="notice warn">Comprueba el ajuste técnico antes de confirmar.</p>
           </aside>
         </div>
       ) : (
         <div className="empty">
-          <h2>Tu cesta está vacía</h2>
-          <p>Explora las categorías y añade los componentes que te interesen.</p>
-          <a className="button" href="#catalogo">Explorar catálogo</a>
+          <span className="empty-icon" aria-hidden="true"><Icon name="cart"/></span>
+          <h2>La cesta está vacía</h2>
+          <p>Añade llantas, frenos o aerodinámica desde el catálogo. Aquí verás unidades, precio y el siguiente paso del pedido.</p>
+          <a className="button" href="#catalogo">Seguir eligiendo piezas</a>
         </div>
       )}
     </div>
@@ -108,7 +109,7 @@ const fields=[
 ] as const;
 
 export function Checkout(){
-  const {cart,draft,setDraft,money}=useShop();
+  const {cart,draft,setDraft,money,announce}=useShop();
   const [errors,setErrors]=useState<Record<string,string>>({});
   const ref=useRef<HTMLDivElement>(null);
 
@@ -128,6 +129,14 @@ export function Checkout(){
     }
     setErrors(next);
     if(Object.keys(next).length) {
+      const payment=!!next.demo;
+      announce({
+        kind:'error',
+        title:payment?'Falta confirmar el pago simulado':'Datos incompletos',
+        text:payment
+          ?'Marca la casilla de simulación para continuar. No hay pasarela ni cargo real.'
+          :'Revisa nombre, correo y dirección. El pedido no se ha registrado.'
+      });
       requestAnimationFrame(()=>ref.current?.focus());
     } else {
       location.hash='revision';
@@ -135,7 +144,7 @@ export function Checkout(){
   };
 
   return (
-    <div className="container page">
+    <div className="container page checkout-page">
       <Bread>Datos y envío</Bread>
       <h1>DATOS Y ENVÍO</h1>
       <Steps step={1}/>
@@ -198,8 +207,8 @@ export function Checkout(){
 
           <section className="panel">
             <h2>Envío y pago de demostración</h2>
-            <p>Envío estándar simulado: <strong>{money(15)}</strong>.</p>
-            <p>Podrás revisar y corregir los datos antes de confirmar.</p>
+            <p>Envío estándar simulado: <strong>{money(15)}</strong>. Método de pago: cargo de taller ficticio, sin tarjeta ni transferencia.</p>
+            <p>Podrás revisar y corregir los datos antes de confirmar. Si falta la casilla de simulación, el pedido no avanza.</p>
             <label className="checklabel">
               <input
                 id="f-demo"
@@ -213,7 +222,7 @@ export function Checkout(){
               Entiendo que este pedido es una simulación académica.
             </label>
             <p id="e-demo" className="error">{errors.demo}</p>
-            <button className="full">Revisar pedido →</button>
+            <button className="full">Revisar pedido</button>
           </section>
         </form>
         <aside>
@@ -229,7 +238,7 @@ export function Review(){
   const {draft,cart,confirm,money}=useShop();
   if(!draft.email||!draft.demo||!Object.keys(cart).length) return <Checkout/>;
   return (
-    <div className="container page">
+    <div className="container page checkout-page">
       <Bread>Revisar pedido</Bread>
       <h1>REVISA ANTES DE CONFIRMAR</h1>
       <Steps step={2}/>
@@ -253,7 +262,7 @@ export function Review(){
         </div>
         <aside>
           <Totals>
-            <button className="full" onClick={confirm}>Confirmar pedido de demostración</button>
+            <button className="full" onClick={confirm}>Confirmar pedido</button>
           </Totals>
           <p className="hint">No se efectuará ningún pago ni envío real.</p>
         </aside>
@@ -263,56 +272,25 @@ export function Review(){
 }
 
 export function Confirmation(){
-  const {order,money}=useShop();
+  const {order}=useShop();
   if(!order) return (
-    <div className="container page">
-      <h1>No hay un pedido confirmado</h1>
-      <a href="#catalogo">Explorar catálogo</a>
+    <div className="container page checkout-page">
+      <div className="empty">
+        <span className="empty-icon" aria-hidden="true"><Icon name="file"/></span>
+        <h1>No hay un pedido confirmado</h1>
+        <p>Completa la cesta y el envío para registrar una simulación de taller.</p>
+        <a className="button" href="#catalogo">Explorar catálogo</a>
+      </div>
     </div>
   );
 
-  const receipt=()=>{
-    const text=`KERSCHER TUNING — DEMOSTRACIÓN\nPedido ${order.id}\n\n${order.items.map(([id,n])=>`${n} × ${productById.get(+id)!.name}: ${money(productById.get(+id)!.price*n)}`).join('\n')}\nEnvío simulado: ${money(15)}\nTOTAL: ${money(order.total)}\n\nSin cobro ni envío real.`;
-    const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
-    const a=document.createElement('a');
-    a.href=url;
-    a.download=`${order.id}.txt`;
-    a.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-  };
-
   return (
-    <div className="container page">
-      <Bread>Pedido confirmado</Bread>
-      <section className="panel center">
-        <span className="successmark" aria-hidden="true">✓</span>
-        <h1>PEDIDO DE DEMOSTRACIÓN CONFIRMADO</h1>
-        <p>Tu simulación se completó correctamente.</p>
-        <h2>{order.id}</h2>
-        <p>No se realizará ningún cobro, envío ni correo electrónico.</p>
+    <div className="container page confirmation-page">
+      <section className="panel confirmation" aria-labelledby="confirmation-title">
+        <h1 id="confirmation-title">PEDIDO DE TALLER REGISTRADO</h1>
+        <p>Simulación cerrada. Conserva el número para el resumen de práctica.</p>
+        <h2 className="confirmation-number">{order.id}</h2>
       </section>
-      <div className="split">
-        <section className="panel">
-          <h2>Artículos del pedido</h2>
-          {order.items.map(([id,n])=>(
-            <article className="cartitem" key={id}>
-              <Photo p={productById.get(+id)!}/>
-              <div>
-                <h3>{productById.get(+id)!.name}</h3>
-                <p>Cantidad: {n}</p>
-                <strong>{money(productById.get(+id)!.price*n)}</strong>
-              </div>
-            </article>
-          ))}
-        </section>
-        <aside className="panel">
-          <h2>Total simulado</h2>
-          <p className="price">{money(order.total)}</p>
-          <p>Envío incluido: {money(15)}</p>
-          <button className="full" onClick={receipt}>Descargar resumen de demostración</button>
-          <a className="button light full spaced" href="#catalogo">Continuar explorando</a>
-        </aside>
-      </div>
     </div>
   );
 }

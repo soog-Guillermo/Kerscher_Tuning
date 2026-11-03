@@ -1,10 +1,12 @@
 import type {Product} from '../data/catalog';
-import {Photo} from './Visuals';
+import {Icon,Photo} from './Visuals';
 import {useShop} from '../store';
 import styles from './Products.module.css';
 
 export default function ProductCard({p}:{p:Product}){
   const {add,favorites,favorite,money}=useShop();
+  const saved=favorites.includes(p.id);
+  const out=p.stock<=0;
   return (
     <article className={`product ${styles.card}`}>
       <div className={styles.visual}>
@@ -18,18 +20,20 @@ export default function ProductCard({p}:{p:Product}){
         )}
         <button
           className={styles.favorite}
-          aria-label={`${favorites.includes(p.id)?'Quitar de':'Añadir a'} favoritos: ${p.name}`}
-          aria-pressed={favorites.includes(p.id)}
+          aria-label={`${saved?'Quitar de':'Añadir a'} favoritos: ${p.name}`}
+          aria-pressed={saved}
           onClick={()=>favorite(p.id)}
         >
-          {favorites.includes(p.id)?'♥':'♡'}
+          <Icon name={saved?'heartFill':'heart'}/>
         </button>
       </div>
       <div className="body">
         <span className={styles.brand}>{p.brand} · {p.ref}</span>
         <h3><a href={`#producto/${p.id}`}>{p.name}</a></h3>
         <p>{p.model}</p>
-        <span className="stock">✓ Disponible · {p.stock} uds.</span>
+        <span className={`stock ${out?'stock-out':''}`}>
+          {out?`Sin existencias de demostración`:`Disponible · ${p.stock} uds.`}
+        </span>
         <div className={styles.prices}>
           <span className="price">{money(p.price)}</span>
           {p.oldPrice && (
@@ -39,8 +43,13 @@ export default function ProductCard({p}:{p:Product}){
           )}
         </div>
         <div className="price-note">IVA incluido · Precio de demostración</div>
-        <button onClick={()=>add(p.id)} aria-label={`Añadir ${p.name} a la cesta`}>
-          Añadir a la cesta
+        <button
+          className="purchase-button"
+          onClick={()=>add(p.id)}
+          disabled={out}
+          aria-label={out?`${p.name} sin existencias`:`Añadir ${p.name} a la cesta`}
+        >
+          {out?'Sin stock':'Añadir a la cesta'}
         </button>
       </div>
     </article>

@@ -2,6 +2,7 @@ import {useState, useMemo} from 'react';
 import type {Product} from '../data/catalog';
 import {categories} from '../data/catalog';
 import {useShop} from '../store';
+import {Icon} from './Visuals';
 
 interface ProductTabsProps {
   p: Product;
@@ -165,7 +166,7 @@ export default function ProductTabs({p}: ProductTabsProps) {
       content,
       date: '2024-11'
     });
-    announce(`Documento oficial cargado: ${title}`);
+    announce({kind:'info',title:'Documento técnico',text:`${title}. Ábrelo, imprímelo o guarda el archivo de demostración.`});
   };
 
   const isVehicleMatched = vehicle && (
@@ -249,10 +250,10 @@ export default function ProductTabs({p}: ProductTabsProps) {
 
             <div className="box-includes-bar">
               <strong>Incluido en la caja:</strong>
-              <span>✓ Componente seleccionado</span>
-              <span>✓ Instrucciones de montaje</span>
-              <span>✓ Documentación de homologación</span>
-              <span>✓ Certificado de garantía Kerscher</span>
+              <span><Icon name="check"/> Componente seleccionado</span>
+              <span><Icon name="file"/> Instrucciones de montaje</span>
+              <span><Icon name="shield"/> Documentación de homologación</span>
+              <span><Icon name="wrench"/> Certificado de garantía Kerscher</span>
             </div>
           </div>
         )}
@@ -275,15 +276,15 @@ export default function ProductTabs({p}: ProductTabsProps) {
                   Dictamen emitido por TÜV Automotive y la Autoridad Federal Alemana (KBA). Válido para ITV en España y la Unión Europea.
                 </p>
                 <div className="pdf-meta">
-                  <span>📄 Referencia: TÜV-{p.ref}-KBA</span>
-                  <span>⚖️ Formato: PDF descargable</span>
+                  <span>Referencia: TÜV-{p.ref}-KBA</span>
+                  <span>Formato: PDF de demostración</span>
                 </div>
                 <button
                   type="button"
                   className="button dark full"
                   onClick={() => handleDownloadPdf('tuv')}
                 >
-                  📥 Descargar Certificado TÜV (PDF)
+                  <Icon name="download"/> Descargar certificado TÜV
                 </button>
               </div>
 
@@ -294,15 +295,15 @@ export default function ProductTabs({p}: ProductTabsProps) {
                   Acreditación de control de calidad bajo normativa europea ISO 9001 y directiva de seguridad de vehículos 2007/46/CE.
                 </p>
                 <div className="pdf-meta">
-                  <span>📄 Referencia: DOC-CE-{p.ref}</span>
-                  <span>🛡️ Sello de laboratorio Eggenfelden</span>
+                  <span>Referencia: DOC-CE-{p.ref}</span>
+                  <span>Sello de laboratorio Eggenfelden</span>
                 </div>
                 <button
                   type="button"
                   className="button dark full"
                   onClick={() => handleDownloadPdf('ce')}
                 >
-                  📥 Descargar Declaración CE (PDF)
+                  <Icon name="download"/> Descargar declaración CE
                 </button>
               </div>
 
@@ -313,21 +314,21 @@ export default function ProductTabs({p}: ProductTabsProps) {
                   Hoja técnica con tolerancias de cotas y cargas para facilitar la redacción del certificado de taller o proyecto de reforma.
                 </p>
                 <div className="pdf-meta">
-                  <span>📄 Referencia: INST-ITV-{p.ref}</span>
-                  <span>🔧 Incluye plantilla de firma de taller</span>
+                  <span>Referencia: INST-ITV-{p.ref}</span>
+                  <span>Incluye plantilla de firma de taller</span>
                 </div>
                 <button
                   type="button"
                   className="button dark full"
                   onClick={() => handleDownloadPdf('guide')}
                 >
-                  📥 Descargar Ficha Técnica ITV (PDF)
+                  <Icon name="download"/> Descargar ficha técnica ITV
                 </button>
               </div>
             </div>
 
             <div className="legal-notice-box">
-              <strong>💡 ¿Cómo legalizar esta pieza en la ITV española?</strong>
+              <strong>Cómo legalizar esta pieza en la ITV española</strong>
               <p>
                 1. Instala el componente en un taller cualificado y solicita el <em>Certificado de Taller</em>.<br/>
                 2. Adjunta el <em>Certificado TÜV / ABE</em> que descargas aquí arriba.<br/>
@@ -349,7 +350,7 @@ export default function ProductTabs({p}: ProductTabsProps) {
 
             {/* Comprobador con el vehículo activo del usuario */}
             <div className={`vehicle-check-banner ${isVehicleMatched ? 'match' : ''}`}>
-              <div className="vehicle-check-icon">{isVehicleMatched ? '✓' : 'ℹ️'}</div>
+              <div className="vehicle-check-icon"><Icon name={isVehicleMatched ? 'check' : 'car'}/></div>
               <div>
                 <strong>
                   {vehicle
@@ -359,8 +360,8 @@ export default function ProductTabs({p}: ProductTabsProps) {
                 <p>
                   {vehicle
                     ? isVehicleMatched
-                      ? '✓ COMPATIBILIDAD CONFIRMADA: Este componente cuenta con ajuste garantizado para tu modelo.'
-                      : '⚠️ Este componente está orientado principalmente a ' + p.brand + ' ' + p.model + '. Verifica el anclaje antes de comprar.'
+                      ? 'Compatibilidad indicada: este componente tiene ajuste previsto para tu modelo.'
+                      : 'Este componente está orientado principalmente a ' + p.brand + ' ' + p.model + '. Verifica el anclaje antes de comprar.'
                     : 'Selecciona tu vehículo en la cabecera para comprobar la compatibilidad automáticamente.'}
                 </p>
               </div>
@@ -432,17 +433,17 @@ export default function ProductTabs({p}: ProductTabsProps) {
             <div className="install-stats-grid">
               <div className="install-stat">
                 <span className="stat-label">Dificultad</span>
-                <strong className="stat-val">⭐⭐ Nivel Medio</strong>
+                <strong className="stat-val">Nivel medio</strong>
                 <small>Taller o aficionado con herramientas</small>
               </div>
               <div className="install-stat">
                 <span className="stat-label">Tiempo estimado</span>
-                <strong className="stat-val">⏱️ 45 - 90 min</strong>
+                <strong className="stat-val">45–90 min</strong>
                 <small>Según elevación y acceso</small>
               </div>
               <div className="install-stat">
                 <span className="stat-label">Herramientas clave</span>
-                <strong className="stat-val">🔧 Dinamométrica</strong>
+                <strong className="stat-val">Llave dinamométrica</strong>
                 <small>Vasos 17/19 mm, fijador Loctite 243</small>
               </div>
             </div>
@@ -515,7 +516,7 @@ export default function ProductTabs({p}: ProductTabsProps) {
                 className="button dark"
                 onClick={() => handleDownloadPdf('guide')}
               >
-                📥 Descargar Manual de Montaje en PDF
+                <Icon name="download"/> Descargar manual de montaje
               </button>
               <button
                 type="button"

@@ -1,7 +1,7 @@
 import {useMemo,useState} from 'react';
 import {brands,categories,filterProducts,models,type Filters} from '../data/catalog';
 import ProductCard from '../components/ProductCard';
-import {Bread} from '../components/Visuals';
+import {Bread,Icon} from '../components/Visuals';
 import {useShop} from '../store';
 
 export default function Catalog({category,query='',initialBrand='',initialModel='',favoritesOnly=false}:{category?:number;query?:string;initialBrand?:string;initialModel?:string;favoritesOnly?:boolean}){
@@ -84,8 +84,9 @@ export default function Catalog({category,query='',initialBrand='',initialModel=
            </>
          ):(
            <div className="empty">
+             <span className="empty-icon" aria-hidden="true"><Icon name={favoritesOnly?'heart':'search'}/></span>
              <h2>{favoritesOnly?'Todavía no hay favoritos':'No encontramos coincidencias'}</h2>
-             <p>{favoritesOnly?'Pulsa el corazón de una ficha para guardarla aquí.':'Prueba otra marca o elimina los filtros.'}</p>
+             <p>{favoritesOnly?'Guarda una ficha desde el catálogo para recuperarla aquí.':'Prueba otra marca o elimina los filtros.'}</p>
              <a className="button" href="#catalogo">Explorar catálogo</a>
            </div>
          )}

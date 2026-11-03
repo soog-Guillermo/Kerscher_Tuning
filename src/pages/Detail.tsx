@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {categories,productById,products} from '../data/catalog';
-import {Bread,Photo} from '../components/Visuals';
+import {Bread,Icon,Photo} from '../components/Visuals';
 import ProductCard from '../components/ProductCard';
 import ProductTabs from '../components/ProductTabs';
 import {useShop} from '../store';
@@ -40,7 +40,9 @@ export default function Detail({id}:{id:number}){
           <p className="eyebrow">{p.brand} · REFERENCIA {p.ref}</p>
           <h1>{p.name}</h1>
           <p>{p.description}</p>
-          <span className="stock">✓ Disponible · {p.stock} unidades de demostración</span>
+          <span className={`stock ${p.stock<=0?'stock-out':''}`}>
+            {p.stock<=0?'Sin existencias de demostración':`Disponible · ${p.stock} unidades de demostración`}
+          </span>
           
           <span className="price">{money(p.price)}</span>
           {p.oldPrice && (
@@ -88,8 +90,8 @@ export default function Detail({id}:{id:number}){
             </button>
           </div>
 
-          <button type="button" className="full" onClick={()=>add(p.id,qty)}>
-            Añadir a la cesta
+          <button type="button" className="full purchase-button" onClick={()=>add(p.id,qty)} disabled={p.stock<=0}>
+            {p.stock<=0?'Sin stock':'Añadir a la cesta'}
           </button>
 
           <button
@@ -98,7 +100,8 @@ export default function Detail({id}:{id:number}){
             aria-pressed={favorites.includes(id)}
             onClick={()=>favorite(id)}
           >
-            {favorites.includes(id)?'♥ Guardado en favoritos':'♡ Guardar en favoritos'}
+            <Icon name={favorites.includes(id)?'heartFill':'heart'}/>
+            {favorites.includes(id)?'Guardado en favoritos':'Guardar en favoritos'}
           </button>
         </section>
       </div>

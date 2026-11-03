@@ -10,12 +10,6 @@ import PdfViewerModal from './PdfViewerModal';
 export function Header({hash}:{hash:string}){
   const {cart,subtotal,vehicle,setModal,favorites,preferences,money}=useShop();
   const [q,setQ]=useState('');
-  const [large,setLarge]=useState(false);
-
-  useEffect(()=>{
-    document.documentElement.style.fontSize=large?'20px':'16px';
-  },[large]);
-
   const currentCountry = COUNTRIES.find(c => c.code === preferences.country) || COUNTRIES[0];
 
   return (
@@ -23,23 +17,6 @@ export function Header({hash}:{hash:string}){
       <a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus();}}>
         Saltar al contenido principal
       </a>
-      <div className="utility">
-        <div className="utility-left">
-          <span>Prototipo académico · Compra de demostración</span>
-          <button
-            type="button"
-            className="pref-inline-btn"
-            onClick={()=>setModal('preferences')}
-            aria-label={`Destino y moneda: ${currentCountry.name}, ${preferences.currency}`}
-          >
-            <span>{currentCountry.flag}</span>
-            <span>{currentCountry.name} · {preferences.currency}</span>
-          </button>
-        </div>
-        <button aria-pressed={large} onClick={()=>setLarge(!large)}>
-          {large?'Restablecer texto':'Aumentar texto'}
-        </button>
-      </div>
       <header>
         <div className="top container">
           {/* Botón de País / Moneda / Idioma conforme a la Imagen 2 */}
@@ -93,7 +70,7 @@ export function Header({hash}:{hash:string}){
             <button className="light" onClick={()=>setModal('vehicle')}>
               {vehicle?'Cambiar vehículo':'Seleccionar vehículo'}
             </button>
-            <span>✓ Comprueba el ajuste antes de comprar</span>
+            <span className="fit-hint"><Icon name="check"/> Comprueba el ajuste antes de comprar</span>
           </div>
         </div>
 
@@ -106,6 +83,23 @@ export function Header({hash}:{hash:string}){
         </nav>
       </header>
     </>
+  );
+}
+
+export function StatusToast(){
+  const {notice,clearNotice}=useShop();
+  if(!notice) return null;
+  const icon=notice.kind==='cart'?'cart':notice.kind==='warn'||notice.kind==='error'?'warning':notice.kind==='success'?'check':'wrench';
+  return (
+    <div className={`status toast toast-${notice.kind}`} role="status" aria-live="polite" aria-atomic="true">
+      <span className="toast-icon" aria-hidden="true"><Icon name={icon}/></span>
+      <div className="toast-copy">
+        <span className="status-label">{notice.title}</span>
+        <span>{notice.text}</span>
+      </div>
+      {notice.href && <a href={notice.href} onClick={clearNotice}>{notice.hrefLabel||'Continuar'}</a>}
+      <button type="button" className="toast-close" onClick={clearNotice} aria-label="Cerrar aviso">×</button>
+    </div>
   );
 }
 
