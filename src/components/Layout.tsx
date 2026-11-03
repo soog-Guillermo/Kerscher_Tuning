@@ -17,7 +17,7 @@ export function Header({hash}:{hash:string}){
       <a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus();}}>
         Saltar al contenido principal
       </a>
-      <header>
+      <header className="site-header">
         <div className="top container">
           {/* Botón de País / Moneda / Idioma conforme a la Imagen 2 */}
           <button
@@ -27,8 +27,9 @@ export function Header({hash}:{hash:string}){
             title={`Preferencias: ${currentCountry.name} (${preferences.currency}) - Haz clic para cambiar país, moneda o idioma`}
             aria-label={`Cambiar país, moneda e idioma. Actual: ${currentCountry.name}, ${preferences.currency}`}
           >
-            <span className="pref-flag-icon" aria-hidden="true">{currentCountry.flag}</span>
-            <span className="pref-tag">{currentCountry.code}</span>
+            <span className="pref-country">{currentCountry.name}</span>
+            <span className="pref-currency">{preferences.currency}</span>
+            <span className="pref-chevron" aria-hidden="true">⌄</span>
           </button>
 
           <a className="brand" href="#inicio" aria-label="Kerscher Tuning, inicio">
@@ -63,6 +64,7 @@ export function Header({hash}:{hash:string}){
           </a>
         </div>
 
+      </header>
         <div className="vehiclebar">
           <div className="container">
             <Icon name="imgCarFront"/>
@@ -81,7 +83,6 @@ export function Header({hash}:{hash:string}){
             </a>
           ))}
         </nav>
-      </header>
     </>
   );
 }

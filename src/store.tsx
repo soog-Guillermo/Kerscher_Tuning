@@ -10,6 +10,7 @@ export interface Preferences {
   country: string;
   currency: string;
   language: string;
+  voice?: boolean;
 }
 
 export interface PdfDocumentData {
@@ -87,6 +88,7 @@ function useStore(){
  
  const setPreferences = (next: Preferences) => {
    setPreferencesState(next);
+   if(!next.voice && 'speechSynthesis' in window) window.speechSynthesis.cancel();
    const c = COUNTRIES.find(item=>item.code === next.country);
    if (c) {
      setDraft(d=>({...d, country: c.name}));
@@ -114,6 +116,16 @@ function useStore(){
    return curr.prefix ? `${curr.symbol} ${formatted}` : `${formatted} ${curr.symbol}`;
  };
 
+ const speak=(text:string)=>{
+   if(!preferences.voice || !('speechSynthesis' in window)) return;
+   try {
+     window.speechSynthesis.cancel();
+     const message=new SpeechSynthesisUtterance(text);
+     message.lang='es-ES';
+     message.rate=1;
+     window.speechSynthesis.speak(message);
+   } catch { /* Visual feedback remains available if speech is unavailable. */ }
+ };
  const add=(id:number,n=1)=>{
    const p=productById.get(id);
    if(!p){
@@ -124,27 +136,20 @@ function useStore(){
      announce({kind:'error',title:'Sin existencias',text:`${p.name} no tiene unidades de demostración ahora.`});
      return;
    }
-   let added=0;
-   let blocked=false;
-   setCart(c=>{
-     const current=c[id]||0;
-     if(current>=p.stock){
-       blocked=true;
-       return c;
-     }
-     const nextQty=Math.min(99,p.stock,current+n);
-     added=nextQty-current;
-     return {...c,[id]:nextQty};
-   });
-   if(blocked){
-     announce({kind:'warn',title:'Stock de demostración',text:`Ya tienes las ${p.stock} unidades disponibles de ${p.name}.`});
+   const current=cart[id]||0;
+   const nextQty=Math.min(99,p.stock,current+Math.max(1,Math.floor(n)||1));
+   const added=nextQty-current;
+   if(added<=0){
+     announce({kind:'warn',title:'Stock de demostración',text:`Ya tienes las ${current} unidades disponibles de ${p.name}.`});
      return;
    }
+   setCart({...cart,[id]:nextQty});
+   speak('Producto agregado a la cesta');
    const line=money(p.price*added);
    announce({
      kind:'cart',
      title:added===1?'Pieza añadida a la cesta':`${added} unidades en la cesta`,
-     text:`${p.name} · ${line}. Revisa el pedido o sigue eligiendo componentes.`,
+     text:`${p.name} · ${line}`,
      href:'#cesta',
      hrefLabel:'Ver cesta'
    });
@@ -172,6 +177,7 @@ function useStore(){
    persist('kerscher-cart',{});
    setDraft({name:'',surname:'',email:'',phone:'',address:'',city:'',postal:'',country:COUNTRIES.find(c=>c.code===preferences.country)?.name||'España',demo:false});
    clearNotice();
+   speak('Pedido realizado');
    location.hash='confirmacion';
  };
 

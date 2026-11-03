@@ -78,7 +78,7 @@ function Accessibility(){
           <li>Etiquetas visibles y errores asociados a cada campo.</li>
           <li>Texto ampliable, diseño adaptable y avisos escritos.</li>
           <li>Controles amplios y proceso de compra con revisión previa.</li>
-          <li>Sin sonidos ni gestos obligatorios. Sin pagos reales.</li>
+          <li>Avisos de voz opcionales en Preferencias. Sin gestos obligatorios ni pagos reales.</li>
         </ul>
         <h2>Alcance</h2>
         <p>Se aplican criterios seleccionados de WCAG 2.2. Esto no constituye una certificación de conformidad. Se requiere validación específica con lectores de pantalla y participantes con discapacidad.</p>

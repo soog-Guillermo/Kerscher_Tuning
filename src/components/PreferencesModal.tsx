@@ -83,6 +83,15 @@ export default function PreferencesModal() {
           </div>
         </div>
 
+        <section className="voice-preference" aria-labelledby="voice-title">
+          <label className="checklabel" htmlFor="pref-voice">
+            <input id="pref-voice" type="checkbox" checked={!!form.voice}
+              disabled={!('speechSynthesis' in window)}
+              onChange={e=>setForm(prev=>({...prev,voice:e.target.checked}))}/>
+            <span><strong id="voice-title">Avisos de voz</strong><small>Escucha «Producto agregado a la cesta» y «Pedido realizado» al completar cada acción.</small></span>
+          </label>
+          {!('speechSynthesis' in window)&&<p className="hint">Este navegador no admite avisos de voz.</p>}
+        </section>
         <div className="pref-actions">
           <button type="button" className="light" onClick={() => setModal(null)}>
             CANCELAR

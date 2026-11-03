@@ -21,10 +21,14 @@ export default function Catalog({category,query='',initialBrand='',initialModel=
      <p className="eyebrow">CATÁLOGO ESPECIALIZADO KERSCHER</p>
      <h1>{title}</h1>
      <p className="subtle">Llantas, aerodinámica y rendimiento. Encuentra los componentes de tu próximo proyecto.</p>
-     <div className="notice warn">
-       {vehicle?`Tu vehículo: ${vehicle.brand} ${vehicle.model}. `:'Selecciona tu vehículo para orientar la búsqueda. '}
-       Comprueba siempre el ajuste técnico. <button className="light" onClick={()=>setModal('vehicle')}>Cambiar vehículo</button>
-     </div>
+     <section className="vehicle-context" aria-label="Vehículo de referencia">
+       <div className="vehicle-context-copy">
+         <span className="vehicle-context-label">{vehicle?'Tu vehículo seleccionado':'Encuentra piezas para tu vehículo'}</span>
+         <strong>{vehicle?`${vehicle.brand} ${vehicle.model}`:'Selecciona marca y modelo'}</strong>
+         <p>{vehicle?'Comprueba la compatibilidad técnica antes de comprar.':'Orienta la búsqueda con los datos de tu vehículo.'}</p>
+       </div>
+       <button className="light" onClick={()=>setModal('vehicle')}>{vehicle?'Cambiar vehículo':'Seleccionar vehículo'}</button>
+     </section>
      <div className="catalog-layout">
        <form className="filters" onSubmit={e=>e.preventDefault()}>
          <h2>Filtrar productos</h2>
@@ -34,9 +38,13 @@ export default function Catalog({category,query='',initialBrand='',initialModel=
            {brands.map(b=><option key={b}>{b}</option>)}
          </select>
          <label htmlFor="filter-model">Modelo</label>
-         <select id="filter-model" value={f.model} disabled={!f.brand} onChange={e=>update({model:e.target.value})}>
+         <select id="filter-model" value={f.model} onChange={e=>{
+           const model=e.target.value;
+           const brand=model?brands.find(b=>models[b].includes(model)):f.brand;
+           update({model,brand:brand||''});
+         }}>
            <option value="">Todos los modelos</option>
-           {(models[f.brand||'']||[]).map(m=><option key={m}>{m}</option>)}
+           {(f.brand?[f.brand]:brands).map(b=><optgroup key={b} label={b}>{models[b].map(m=><option key={m} value={m}>{m}</option>)}</optgroup>)}
          </select>
          <label htmlFor="filter-cat">Tipo de componente</label>
          <select id="filter-cat" value={f.cat} onChange={e=>update({cat:e.target.value})}>
