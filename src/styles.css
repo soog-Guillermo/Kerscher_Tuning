@@ -1229,3 +1229,52 @@ input:focus,select:focus,textarea:focus{border-color:var(--orange)}
 /* Subtle emphasis for the basket without changing its size. */
 .site-header .basket{background:#fff;border-color:#d5dce2;box-shadow:0 2px 7px rgba(25,39,52,.07),0 1px 2px rgba(25,39,52,.03);transition:box-shadow .18s ease,border-color .18s ease}
 .site-header .basket:hover{border-color:#b8c3cc;box-shadow:0 3px 10px rgba(25,39,52,.1),0 1px 2px rgba(25,39,52,.04)}
+
+/* Mobile layout: brand, full-width search, then a balanced action row. */
+@media(max-width:720px){
+  .site-header .top{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px 8px;width:calc(100% - 24px);padding:12px 0}
+  .site-header .top>*{min-width:0}
+  .site-header .brand{grid-column:1/8;grid-row:1;margin:0;align-self:center;font-size:clamp(16px,4.6vw,23px);letter-spacing:.04em;white-space:nowrap}
+  .site-header .brand small{font-size:clamp(6px,1.5vw,8px);letter-spacing:.03em}
+  .site-header .pref-header-btn{grid-column:8/13;grid-row:1;justify-self:stretch;min-width:0;min-height:44px;padding:6px 8px;gap:6px;border-radius:11px}
+  .site-header .preference-flag{width:24px;height:17px}
+  .site-header .preference-label{font-size:.6rem}
+  .site-header .preference-copy strong{font-size:.69rem;white-space:normal;line-height:1.2}
+  .site-header .preference-chevron{width:6px;height:6px;margin-left:auto}
+  .site-header .top>form{grid-column:1/-1;grid-row:2;display:flex;gap:6px;width:100%;margin:0;min-width:0}
+  .site-header .top>form input{flex:1;width:0;min-width:0;min-height:44px;font-size:16px;padding:10px 12px}
+  .site-header .top>form button{flex:none;min-height:44px;padding:10px 14px;font-size:.8rem}
+  .site-header .account-control{grid-column:1/6;grid-row:3;width:100%;justify-self:stretch}
+  .site-header .account-button{width:100%;min-width:0;height:46px;min-height:46px;gap:6px;padding:8px 6px;font-size:.74rem;justify-content:center}
+  .site-header .account-button .account-chevron{display:none}
+  .site-header .favorite-link{display:flex;grid-column:6/8;grid-row:3;margin:0;padding:6px 3px;height:46px;min-height:46px;gap:4px;border-radius:11px}
+  .site-header .favorite-link .ui-icon{width:16px;height:16px}
+  .site-header .favorite-link span{min-width:16px;height:19px;padding-inline:2px;font-size:.65rem}
+  .site-header .basket{grid-column:8/13;grid-row:3;margin:0;padding:5px 6px;height:46px;min-height:46px;justify-content:center;gap:5px;font-size:.7rem;white-space:normal;text-align:center}
+  .site-header .basket b{font-size:.74rem;line-height:1.2;overflow-wrap:anywhere}
+  .site-header .account-dropdown{left:0;right:auto;width:220px;max-width:calc(100vw - 24px)}
+  .vehiclebar .container{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;width:calc(100% - 24px);padding-block:12px}
+  .vehiclebar .container>span:first-of-type{font-size:.75rem;line-height:1.4;overflow-wrap:anywhere}
+  .vehiclebar button{min-height:40px;padding:8px 10px;font-size:.72rem;max-width:130px;line-height:1.3}
+  .vehiclebar .fit-hint{display:none}
+  .categories.container{width:100%;display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:6px;overflow-x:auto;padding:8px 12px;scroll-padding-inline:12px;scrollbar-width:thin;border-bottom:1px solid #e1e5e8;background:#fff}
+  .categories a{flex:none;white-space:nowrap;min-height:42px;padding:10px 12px;font-size:.72rem;letter-spacing:.03em}
+  .hero{padding:32px 0}
+  .hero h1{font-size:clamp(2rem,8.5vw,3rem);line-height:1.08;overflow-wrap:break-word}
+  .hero p.intro{font-size:1rem}
+  .vehicle-search{margin-top:24px;padding:20px}
+  .container{width:calc(100% - 28px)}
+  .catalog-layout>*,.split>*,.product-overview>*,.formgrid>*{min-width:0}
+  .panel,.filters{padding:20px}
+  .product-purchase h1{overflow-wrap:anywhere}
+  .product-details-section{min-width:0}
+  .tablewrap{width:100%;overflow-x:auto}
+  .product-details-section .tabs-header{overflow-x:auto;flex-wrap:nowrap}
+  .cartitem .actions{gap:12px}
+  .totals>div{flex-wrap:wrap;gap:6px 12px}
+  .catalog-promo{gap:24px;padding:24px}
+  .catalog-promo .product-photo{width:min(100%,240px);margin:auto}
+  dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
+  dialog input,dialog select,.formgrid input,.formgrid select{font-size:16px}
+  .account-dialog .auth-field input{font-size:16px}
+}
