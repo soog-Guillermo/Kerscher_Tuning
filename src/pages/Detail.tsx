@@ -1,6 +1,7 @@
+import ProductGallery from '../components/ProductGallery';
 import {useState} from 'react';
 import {categories,productById,products} from '../data/catalog';
-import {Bread,Icon,Photo} from '../components/Visuals';
+import {Bread,Icon} from '../components/Visuals';
 import ProductCard from '../components/ProductCard';
 import ProductTabs from '../components/ProductTabs';
 import {useShop} from '../store';
@@ -23,20 +24,9 @@ export default function Detail({id}:{id:number}){
         <a href={`#categoria/${p.cat}`}>{categories[p.cat]}</a> / Ficha de producto
       </Bread>
 
-      <div className="split">
-        <div>
-          <div className="panel">
-            <Photo p={p}/>
-            <p className="detail-description">
-              Imagen original del prototipo, ilustrativa de esta familia de componentes.
-            </p>
-          </div>
-          <div className="notice">
-            Documentación técnica y montaje profesional recomendados.
-          </div>
-        </div>
-
-        <section className="panel">
+      <div className="split product-overview">
+        <ProductGallery p={p}/>
+        <section className="panel product-purchase">
           <p className="eyebrow">{p.brand} · REFERENCIA {p.ref}</p>
           <h1>{p.name}</h1>
           <p>{p.description}</p>
@@ -54,10 +44,6 @@ export default function Detail({id}:{id:number}){
           <p className="price-note">IVA incluido · Envío calculado en la cesta</p>
           <p><strong>Aplicación indicada:</strong> {p.model}</p>
           
-          <div className="notice warn">
-            Ficha de demostración. Compatibilidad y homologación pendientes de verificación técnica.
-          </div>
-
           <button type="button" className="light" onClick={()=>setModal('vehicle')}>
             Seleccionar mi vehículo
           </button>

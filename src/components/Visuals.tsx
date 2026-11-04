@@ -1,5 +1,6 @@
 import type {ReactElement,ReactNode} from 'react';
 import type {Product} from '../data/catalog';
+import {productImages} from '../data/images';
 
 export function Crop({asset,g,w=344,h=196,alt,className=''}:{asset:string;g:number[];w?:number;h?:number;alt:string;className?:string}){
   return (
@@ -10,7 +11,7 @@ export function Crop({asset,g,w=344,h=196,alt,className=''}:{asset:string;g:numb
 }
 
 export function Photo({p}:{p:Product}){
-  return <Crop asset={p.asset||'10-50899-imgProductoOriginalDelInicio.png'} g={p.crop} alt={`${p.name}. Imagen ilustrativa de la familia de componentes.`}/>;
+  return <div className="product-photo"><img loading="lazy" src={productImages(p)[0]} alt={`Referencia visual de ${p.name}`}/></div>;
 }
 
 const ALIAS: Record<string,string> = {
@@ -24,9 +25,10 @@ const ALIAS: Record<string,string> = {
 };
 
 const GLYPHS: Record<string, ReactElement> = {
+  user: <><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></>,
   cart: <path d="M4 5h1.4l1.1 9.2a1.5 1.5 0 0 0 1.5 1.3h8.4a1.5 1.5 0 0 0 1.5-1.2L19 8H7M8.5 20.2a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8Zm8.2 0a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8Z"/>,
-  heart: <path d="M12 19.2s-6.8-4.1-8.4-8.1C2.4 8.1 4 5.2 6.8 5.2c1.7 0 2.8 1 3.2 1.7.4-.7 1.5-1.7 3.2-1.7 2.8 0 4.4 2.9 3.2 5.9-1.6 4-8.4 8.1-8.4 8.1Z"/>,
-  heartFill: <path fill="currentColor" stroke="none" d="M12 20s-7.4-4.5-9.1-8.8C1.2 7.4 3.2 4 6.6 4c1.9 0 3.2 1.1 3.7 1.9C10.8 5.1 12.1 4 14 4c3.4 0 5.4 3.4 3.7 7.2C16 15.5 12 20 12 20Z"/>,
+  heart: <path d="M20.8 5.8a5.5 5.5 0 0 0-7.8 0L12 6.9l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z"/>,
+  heartFill: <path fill="currentColor" stroke="none" d="M20.8 5.8a5.5 5.5 0 0 0-7.8 0L12 6.9l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z"/>,
   car: <><path d="M4 14.5V16a1.5 1.5 0 0 0 1.5 1.5h.8M17.7 17.5h.8A1.5 1.5 0 0 0 20 16v-1.5M4 14.5 6.2 8.8A2 2 0 0 1 8.1 7.5h7.8a2 2 0 0 1 1.9 1.3L20 14.5M4 14.5h16"/><circle cx="7.2" cy="17.4" r="1.5"/><circle cx="16.8" cy="17.4" r="1.5"/></>,
   wrench: <path d="M14.2 14.2 20 20m-2.8-9.2a4.8 4.8 0 0 1-6.7-6.7L8.2 6.4 6 8.6l2.3 2.3-4 4A2.1 2.1 0 0 0 4 17.8L6.2 20a2.1 2.1 0 0 0 2.9-.3l4-4 2.3 2.3 2.2-2.2 2.3-2.3a4.8 4.8 0 0 1-6.7-6.7"/>,
   shield: <><path d="M12 21s7-3.2 7-9.2V6.8L12 4 5 6.8v5C5 17.8 12 21 12 21Z"/><path d="m9 12.2 2 2 4-4.4"/></>,

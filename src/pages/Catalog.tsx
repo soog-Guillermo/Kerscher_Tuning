@@ -5,7 +5,7 @@ import {Bread,Icon} from '../components/Visuals';
 import {useShop} from '../store';
 
 export default function Catalog({category,query='',initialBrand='',initialModel='',favoritesOnly=false}:{category?:number;query?:string;initialBrand?:string;initialModel?:string;favoritesOnly?:boolean}){
- const {vehicle,setModal,favorites,preferences}=useShop();
+ const {favorites,preferences}=useShop();
  const [f,setF]=useState<Filters>({brand:initialBrand,model:initialModel,cat:category!==undefined&&category<6?String(category):'',query,offers:category===6,sort:'default'});
  const [page,setPage]=useState(1);
 
@@ -21,14 +21,6 @@ export default function Catalog({category,query='',initialBrand='',initialModel=
      <p className="eyebrow">CATÁLOGO ESPECIALIZADO KERSCHER</p>
      <h1>{title}</h1>
      <p className="subtle">Llantas, aerodinámica y rendimiento. Encuentra los componentes de tu próximo proyecto.</p>
-     <section className="vehicle-context" aria-label="Vehículo de referencia">
-       <div className="vehicle-context-copy">
-         <span className="vehicle-context-label">{vehicle?'Tu vehículo seleccionado':'Encuentra piezas para tu vehículo'}</span>
-         <strong>{vehicle?`${vehicle.brand} ${vehicle.model}`:'Selecciona marca y modelo'}</strong>
-         <p>{vehicle?'Comprueba la compatibilidad técnica antes de comprar.':'Orienta la búsqueda con los datos de tu vehículo.'}</p>
-       </div>
-       <button className="light" onClick={()=>setModal('vehicle')}>{vehicle?'Cambiar vehículo':'Seleccionar vehículo'}</button>
-     </section>
      <div className="catalog-layout">
        <form className="filters" onSubmit={e=>e.preventDefault()}>
          <h2>Filtrar productos</h2>

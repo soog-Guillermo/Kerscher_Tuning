@@ -83,7 +83,7 @@ export function Basket(){
             <Totals>
               <a className="button full" href="#envio">Continuar al envío</a>
             </Totals>
-            <p className="notice warn">Comprueba el ajuste técnico antes de confirmar.</p>
+            
           </aside>
         </div>
       ) : (

@@ -14,8 +14,8 @@ export default function ProductCard({p}:{p:Product}){
           <Photo p={p}/>
         </a>
         {p.oldPrice && (
-          <span className={styles.badge}>
-            −{Math.round((1-p.price/p.oldPrice)*100)} %
+          <span className={styles.badge} aria-label={`${Math.round((1-p.price/p.oldPrice)*100)} por ciento de descuento`}>
+            {Math.round((1-p.price/p.oldPrice)*100)}% OFF
           </span>
         )}
         <button

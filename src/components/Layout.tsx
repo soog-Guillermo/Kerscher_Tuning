@@ -1,7 +1,9 @@
+import catalogCover from '../imagenes/grancatalogoimpreso.png';
+import AccountButton from './AccountButton';
 import {useEffect,useRef,useState} from 'react';
 import {categories,brands} from '../data/catalog';
 import {useShop, COUNTRIES} from '../store';
-import {Crop,Icon} from './Visuals';
+import {Icon} from './Visuals';
 import VehicleForm from './VehicleForm';
 import PreferencesModal from './PreferencesModal';
 import TechHelpModal from './TechHelpModal';
@@ -25,11 +27,14 @@ export function Header({hash}:{hash:string}){
             className="pref-header-btn"
             onClick={()=>setModal('preferences')}
             title={`Preferencias: ${currentCountry.name} (${preferences.currency}) - Haz clic para cambiar país, moneda o idioma`}
-            aria-label={`Cambiar país, moneda e idioma. Actual: ${currentCountry.name}, ${preferences.currency}`}
+            aria-label={`Preferencias: ${currentCountry.name}, ${preferences.currency}`}
           >
-            <span className="pref-country">{currentCountry.name}</span>
-            <span className="pref-currency">{preferences.currency}</span>
-            <span className="pref-chevron" aria-hidden="true">⌄</span>
+            <img className="preference-flag" src={`./assets/flags/${currentCountry.code.toLowerCase()}.svg`} alt="" width="40" height="28"/>
+            <span className="preference-copy">
+              <span className="preference-label">Preferencias</span>
+              <strong>{currentCountry.name} · {preferences.currency}</strong>
+            </span>
+            <span className="preference-chevron" aria-hidden="true"/>
           </button>
 
           <a className="brand" href="#inicio" aria-label="Kerscher Tuning, inicio">
@@ -58,6 +63,7 @@ export function Header({hash}:{hash:string}){
             <span>{favorites.length}</span>
           </a>
 
+          <AccountButton/>
           <a className="basket" href="#cesta">
             <Icon name="imgShoppingCart"/>
             <span>Cesta ({Object.values(cart).reduce((a,b)=>a+b,0)})<b>{money(subtotal)}</b></span>
@@ -116,7 +122,7 @@ export function Footer(){
           <a className="button dark" href="#catalogo">Explorar catálogo completo</a>
           <button className="light" onClick={()=>setModal('help')}>Consultar una pieza</button>
         </div>
-        <Crop className="cover" asset="home-imgPortadaOriginal.png" g={[1065.6,888,-754.8,-103.6]} w={248} h={320} alt="Portada del catálogo Kerscher Tuning"/>
+        <div className="product-photo"><img src={catalogCover} alt="Gran catálogo impreso Kerscher" loading="lazy"/></div>
       </section>
       <footer>
         <div className="container footergrid">
