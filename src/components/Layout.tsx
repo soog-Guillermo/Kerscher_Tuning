@@ -1,4 +1,4 @@
-import catalogCover from '../imagenes/grancatalogoimpreso.png';
+import catalogCover from '../imagenes/grancatalogoimpreso.webp';
 import AccountButton from './AccountButton';
 import {useEffect,useRef,useState} from 'react';
 import {categories,brands} from '../data/catalog';
@@ -8,16 +8,17 @@ import VehicleForm from './VehicleForm';
 import PreferencesModal from './PreferencesModal';
 import TechHelpModal from './TechHelpModal';
 import PdfViewerModal from './PdfViewerModal';
+import VoiceSearch from './VoiceSearch';
 
 export function Header({hash}:{hash:string}){
-  const {cart,subtotal,vehicle,setModal,favorites,preferences,money}=useShop();
+  const {cart,subtotal,vehicle,setModal,favorites,preferences,money,t}=useShop();
   const [q,setQ]=useState('');
   const currentCountry = COUNTRIES.find(c => c.code === preferences.country) || COUNTRIES[0];
 
   return (
     <>
       <a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus();}}>
-        Saltar al contenido principal
+        {t.skip}
       </a>
       <header className="site-header">
         <div className="top container">
@@ -27,38 +28,38 @@ export function Header({hash}:{hash:string}){
             className="pref-header-btn"
             onClick={()=>setModal('preferences')}
             title={`Preferencias: ${currentCountry.name} (${preferences.currency}) - Haz clic para cambiar país, moneda o idioma`}
-            aria-label={`Preferencias: ${currentCountry.name}, ${preferences.currency}`}
           >
             <img className="preference-flag" src={`./assets/flags/${currentCountry.code.toLowerCase()}.svg`} alt="" width="40" height="28"/>
             <span className="preference-copy">
-              <span className="preference-label">Preferencias</span>
+              <span className="preference-label">{t.prefs}</span>
               <strong>{currentCountry.name} · {preferences.currency}</strong>
             </span>
             <span className="preference-chevron" aria-hidden="true"/>
           </button>
 
-          <a className="brand" href="#inicio" aria-label="Kerscher Tuning, inicio">
+          <a className="brand" href="#inicio">
             KERSCHER <em>TUNING</em> ▪
             <small>TUNING · TÉCNICA · DISEÑO — DESDE 1982</small>
           </a>
 
           <form role="search" onSubmit={e=>{e.preventDefault();location.hash=`buscar/${encodeURIComponent(q.trim())}`;}}>
-            <label className="sr" htmlFor="search">Buscar componentes</label>
+            <label className="sr" htmlFor="search">{t.searchLabel}</label>
             <input
               id="search"
               type="search"
               value={q}
               onChange={e=>setQ(e.target.value)}
-              placeholder="Buscar piezas por código, modelo o referencia"
+              placeholder={t.searchPlaceholder}
             />
-            <button className="dark">Buscar</button>
+            <VoiceSearch onTranscript={setQ}/>
+            <button className="dark">{t.search}</button>
           </form>
 
           <button className="textbutton" onClick={()=>setModal('help')}>
-            Ayuda técnica
+            {t.help}
           </button>
 
-          <a className="favorite-link" href="#favoritos" aria-label={`Favoritos (${favorites.length})`}>
+          <a className="favorite-link" href="#favoritos" aria-label={`${favorites.length} ${t.favorites}`}>
             <Icon name="imgHeart"/>
             <span>{favorites.length}</span>
           </a>
@@ -66,7 +67,7 @@ export function Header({hash}:{hash:string}){
           <AccountButton/>
           <a className="basket" href="#cesta">
             <Icon name="imgShoppingCart"/>
-            <span>Cesta ({Object.values(cart).reduce((a,b)=>a+b,0)})<b>{money(subtotal)}</b></span>
+            <span>{t.basket} ({Object.values(cart).reduce((a,b)=>a+b,0)})<b>{money(subtotal)}</b></span>
           </a>
         </div>
 
@@ -74,21 +75,22 @@ export function Header({hash}:{hash:string}){
         <div className="vehiclebar">
           <div className="container">
             <Icon name="imgCarFront"/>
-            <span>{vehicle?`${vehicle.brand} · ${vehicle.model} · ${vehicle.year}`:'MI VEHÍCULO · Sin seleccionar'}</span>
+            <span>{vehicle?`${vehicle.brand} · ${vehicle.model} · ${vehicle.year}`:t.myVehicle}</span>
             <button className="light" onClick={()=>setModal('vehicle')}>
-              {vehicle?'Cambiar vehículo':'Seleccionar vehículo'}
+              {vehicle?t.changeVehicle:t.selectVehicle}
             </button>
-            <span className="fit-hint"><Icon name="check"/> Comprueba el ajuste antes de comprar</span>
+            <span className="fit-hint"><Icon name="check"/> {t.fitHint}</span>
           </div>
         </div>
 
         <nav className="categories container" aria-label="Categorías de productos">
-          {[['Catálogo general','catalogo'],...categories.map((c,i)=>[c,`categoria/${i}`]),['Ofertas','categoria/6']].map(([c,href])=>(
+          {[[t.catalog,'catalogo'],...categories.map((_,i)=>[t.categories[i],`categoria/${i}`]),[t.offers,'categoria/6']].map(([c,href])=>(
             <a key={href} href={`#${href}`} aria-current={hash.split('?')[0]===href?'page':undefined}>
               {c}
             </a>
           ))}
         </nav>
+        {t.partialTranslation&&<p className="lang-note container" role="note">{t.partialTranslation}</p>}
     </>
   );
 }
@@ -104,14 +106,17 @@ export function StatusToast(){
         <span className="status-label">{notice.title}</span>
         <span>{notice.text}</span>
       </div>
-      {notice.href && <a href={notice.href} onClick={clearNotice}>{notice.hrefLabel||'Continuar'}</a>}
+      {(notice.href||notice.action)&&<div className="toast-actions">
+        {notice.action&&<button type="button" className="toast-action" onClick={()=>{const run=notice.action!.run;clearNotice();run();}}>{notice.action.label}</button>}
+        {notice.href&&<a href={notice.href} onClick={clearNotice}>{notice.hrefLabel||'Continuar'}</a>}
+      </div>}
       <button type="button" className="toast-close" onClick={clearNotice} aria-label="Cerrar aviso">×</button>
     </div>
   );
 }
 
 export function Footer(){
-  const {setModal}=useShop();
+  const {setModal,t}=useShop();
   return (
     <>
       <section className="catalog-promo container">
@@ -133,11 +138,11 @@ export function Footer(){
             <p>Eggenfelden · Alemania</p>
           </div>
           <div>
-            <h3>CATÁLOGO Y PRODUCTOS</h3>
-            {categories.map((c,i)=><a key={c} href={`#categoria/${i}`}>{c}</a>)}
+            <h3>{t.footerCatalog}</h3>
+            {categories.map((c,i)=><a key={c} href={`#categoria/${i}`}>{t.categories[i]}</a>)}
           </div>
           <div>
-            <h3>ATENCIÓN AL CLIENTE</h3>
+            <h3>{t.footerCare}</h3>
             <button onClick={()=>setModal('help')}>Ayuda técnica y glosario</button>
             <button onClick={()=>setModal('preferences')}>País, moneda e idioma</button>
             <a href="#accesibilidad">Accesibilidad del prototipo</a>
@@ -145,7 +150,7 @@ export function Footer(){
             <a href="#favoritos">Mis favoritos</a>
           </div>
           <div>
-            <h3>MARCAS DEL CATÁLOGO</h3>
+            <h3>{t.footerBrands}</h3>
             {brands.map(b=><a key={b} href={`#catalogo?marca=${encodeURIComponent(b)}`}>{b}</a>)}
           </div>
         </div>

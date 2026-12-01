@@ -92,6 +92,32 @@ export default function PreferencesModal() {
           </label>
           {!('speechSynthesis' in window)&&<p className="hint">Este navegador no admite avisos de voz.</p>}
         </section>
+        <fieldset className="a11y-preferences">
+          <legend>Accesibilidad</legend>
+          <div className="pref-field">
+            <span className="pref-sublabel" id="text-size-label">Tamaño del texto</span>
+            <div className="segmented" role="radiogroup" aria-labelledby="text-size-label">
+              {([['normal','A','Normal'],['large','A+','Grande'],['xlarge','A++','Muy grande']] as const).map(([value,mark,label])=>(
+                <label key={value} className={`segment ${ (form.textSize||'normal')===value?'is-active':''}`}>
+                  <input type="radio" name="text-size" value={value} checked={(form.textSize||'normal')===value}
+                    onChange={()=>setForm(prev=>({...prev,textSize:value}))}/>
+                  <span className={`segment-mark mark-${value}`} aria-hidden="true">{mark}</span>
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+          <label className="checklabel" htmlFor="pref-contrast">
+            <input id="pref-contrast" type="checkbox" checked={!!form.contrast}
+              onChange={e=>setForm(prev=>({...prev,contrast:e.target.checked}))}/>
+            <span><strong>Alto contraste</strong><small>Textos secundarios más oscuros, bordes marcados y enlaces subrayados.</small></span>
+          </label>
+          <label className="checklabel" htmlFor="pref-motion">
+            <input id="pref-motion" type="checkbox" checked={!!form.reduceMotion}
+              onChange={e=>setForm(prev=>({...prev,reduceMotion:e.target.checked}))}/>
+            <span><strong>Reducir animaciones</strong><small>Desactiva transiciones y movimientos de los avisos.</small></span>
+          </label>
+        </fieldset>
         <div className="pref-actions">
           <button type="button" className="light" onClick={() => setModal(null)}>
             CANCELAR

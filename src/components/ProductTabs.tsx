@@ -4,12 +4,20 @@ import {categories} from '../data/catalog';
 import {useShop} from '../store';
 import {Icon} from './Visuals';
 
+type TabId = 'specs' | 'docs' | 'matrix' | 'guide';
+const TABS: [TabId, string][] = [
+  ['specs', 'Especificaciones Técnicas'],
+  ['docs', 'Homologación y Documentación (PDF)'],
+  ['matrix', 'Matriz de Compatibilidad'],
+  ['guide', 'Guía de Montaje'],
+];
+
 interface ProductTabsProps {
   p: Product;
 }
 
 export default function ProductTabs({p}: ProductTabsProps) {
-  const [activeTab, setActiveTab] = useState<'specs' | 'docs' | 'matrix' | 'guide'>('specs');
+  const [activeTab, setActiveTab] = useState<TabId>('specs');
   const [matrixFilter, setMatrixFilter] = useState('');
   const {vehicle, setModal, announce, openPdfModal} = useShop();
 
@@ -169,6 +177,21 @@ export default function ProductTabs({p}: ProductTabsProps) {
     announce({kind:'info',title:'Documento técnico',text:`${title}. Ábrelo, imprímelo o guarda el archivo de demostración.`});
   };
 
+  // Patrón de pestañas WAI-ARIA APG: flechas, Inicio y Fin mueven la selección y el foco.
+  const onTabKey = (e: React.KeyboardEvent) => {
+    const index = TABS.findIndex(([id]) => id === activeTab);
+    let next = -1;
+    if (e.key === 'ArrowRight') next = (index + 1) % TABS.length;
+    else if (e.key === 'ArrowLeft') next = (index - 1 + TABS.length) % TABS.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = TABS.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    const id = TABS[next][0];
+    setActiveTab(id);
+    requestAnimationFrame(() => document.getElementById(`tab-${id}`)?.focus());
+  };
+
   const isVehicleMatched = vehicle && (
     vehicle.brand.toLowerCase() === p.brand.toLowerCase() ||
     p.brand === 'Multimarca' ||
@@ -178,56 +201,35 @@ export default function ProductTabs({p}: ProductTabsProps) {
   return (
     <div className="product-tabs-container">
       {/* Barra de pestañas - Conforme a la Imagen 1 */}
-      <nav className="product-tabs-nav" role="tablist" aria-label="Información técnica del componente">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'specs'}
-          className={`tab-btn ${activeTab === 'specs' ? 'active' : ''}`}
-          onClick={() => setActiveTab('specs')}
-        >
-          Especificaciones Técnicas
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'docs'}
-          className={`tab-btn ${activeTab === 'docs' ? 'active' : ''}`}
-          onClick={() => setActiveTab('docs')}
-        >
-          Homologación y Documentación (PDF)
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'matrix'}
-          className={`tab-btn ${activeTab === 'matrix' ? 'active' : ''}`}
-          onClick={() => setActiveTab('matrix')}
-        >
-          Matriz de Compatibilidad
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'guide'}
-          className={`tab-btn ${activeTab === 'guide' ? 'active' : ''}`}
-          onClick={() => setActiveTab('guide')}
-        >
-          Guía de Montaje
-        </button>
-      </nav>
+      <div className="product-tabs-nav" role="tablist" aria-label="Información técnica del componente" onKeyDown={onTabKey}>
+        {TABS.map(([id,label])=>(
+          <button
+            key={id}
+            id={`tab-${id}`}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === id}
+            aria-controls={`panel-${id}`}
+            tabIndex={activeTab === id ? 0 : -1}
+            className={`tab-btn ${activeTab === id ? 'active' : ''}`}
+            onClick={() => setActiveTab(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
       {/* Contenido de las pestañas */}
       <div className="product-tabs-content">
         {/* PESTAÑA 1: ESPECIFICACIONES TÉCNICAS (Réplica idéntica a la Imagen 1) */}
         {activeTab === 'specs' && (
-          <div className="tab-pane active" role="tabpanel">
+          <div className="tab-pane active" role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} tabIndex={0}>
             <div className="specs-header">
               <h3>Datos Físicos y de Composición</h3>
               <p className="specs-subtitle">Materiales de precisión certificados en banco técnico de Eggenfelden.</p>
             </div>
 
-            <div className="tablewrap specs-table-wrap">
+            <div className="tablewrap specs-table-wrap" tabIndex={0} role="region" aria-label="Tabla técnica desplazable">
               <table className="specs-table">
                 <thead>
                   <tr>
@@ -260,7 +262,7 @@ export default function ProductTabs({p}: ProductTabsProps) {
 
         {/* PESTAÑA 2: HOMOLOGACIÓN Y DOCUMENTACIÓN (PDF) */}
         {activeTab === 'docs' && (
-          <div className="tab-pane active" role="tabpanel">
+          <div className="tab-pane active" role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} tabIndex={0}>
             <div className="specs-header">
               <h3>Homologación y Documentación Oficial (PDF)</h3>
               <p className="specs-subtitle">
@@ -340,7 +342,7 @@ export default function ProductTabs({p}: ProductTabsProps) {
 
         {/* PESTAÑA 3: MATRIZ DE COMPATIBILIDAD */}
         {activeTab === 'matrix' && (
-          <div className="tab-pane active" role="tabpanel">
+          <div className="tab-pane active" role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} tabIndex={0}>
             <div className="specs-header">
               <h3>Matriz de Compatibilidad y Ajuste de Chasis</h3>
               <p className="specs-subtitle">
@@ -386,7 +388,7 @@ export default function ProductTabs({p}: ProductTabsProps) {
               />
             </div>
 
-            <div className="tablewrap">
+            <div className="tablewrap" tabIndex={0} role="region" aria-label="Tabla técnica desplazable">
               <table className="matrix-table">
                 <thead>
                   <tr>
@@ -421,7 +423,7 @@ export default function ProductTabs({p}: ProductTabsProps) {
 
         {/* PESTAÑA 4: GUÍA DE MONTAJE */}
         {activeTab === 'guide' && (
-          <div className="tab-pane active" role="tabpanel">
+          <div className="tab-pane active" role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} tabIndex={0}>
             <div className="specs-header">
               <h3>Guía Técnica de Montaje e Instalación</h3>
               <p className="specs-subtitle">

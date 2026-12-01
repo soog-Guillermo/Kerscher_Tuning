@@ -4,9 +4,10 @@ import {Bread,Icon,Photo} from '../components/Visuals';
 import {useShop,COUNTRIES} from '../store';
 
 export function Steps({step}:{step:number}){
+  const {t}=useShop();
   return (
     <ol className="steps" aria-label="Proceso de compra">
-      {['Cesta','Datos y envío','Revisión y confirmación'].map((s,i)=>(
+      {t.steps.map((s,i)=>(
         <li key={s} aria-current={i===step?'step':undefined}>
           {i+1}. {s}
         </li>
@@ -272,7 +273,18 @@ export function Review(){
 }
 
 export function Confirmation(){
-  const {order}=useShop();
+  const {order,announce}=useShop();
+  const [copied,setCopied]=useState(false);
+  // Reduce la carga de memoria: el número puede copiarse en lugar de memorizarse.
+  const copy=async()=>{
+    if(!order) return;
+    try{await navigator.clipboard.writeText(order.id);}catch{
+      const area=document.createElement('textarea');area.value=order.id;document.body.appendChild(area);area.select();
+      try{document.execCommand('copy');}finally{area.remove();}
+    }
+    setCopied(true);
+    announce({kind:'success',title:'Número copiado',text:`${order.id} está en el portapapeles.`});
+  };
   if(!order) return (
     <div className="container page checkout-page">
       <div className="empty">
@@ -290,6 +302,12 @@ export function Confirmation(){
         <h1 id="confirmation-title">PEDIDO DE TALLER REGISTRADO</h1>
         <p>Simulación cerrada. Conserva el número para el resumen de práctica.</p>
         <h2 className="confirmation-number">{order.id}</h2>
+        <div className="confirmation-actions">
+          <button type="button" className="light" onClick={copy} aria-live="polite">
+            <Icon name={copied?'check':'file'}/>{copied?'Número copiado':'Copiar número de pedido'}
+          </button>
+          <a className="button" href="#catalogo">Seguir explorando el catálogo</a>
+        </div>
       </section>
     </div>
   );

@@ -4,7 +4,7 @@ import {useShop} from '../store';
 import styles from './Products.module.css';
 
 export default function ProductCard({p}:{p:Product}){
-  const {add,favorites,favorite,money}=useShop();
+  const {add,favorites,favorite,money,t}=useShop();
   const saved=favorites.includes(p.id);
   const out=p.stock<=0;
   return (
@@ -47,9 +47,9 @@ export default function ProductCard({p}:{p:Product}){
           className="purchase-button"
           onClick={()=>add(p.id)}
           disabled={out}
-          aria-label={out?`${p.name} sin existencias`:`Añadir ${p.name} a la cesta`}
+          aria-label={out?`${p.name}: ${t.noStock}`:`${t.addToBasket}: ${p.name}`}
         >
-          {out?'Sin stock':'Añadir a la cesta'}
+          {out?t.noStock:t.addToBasket}
         </button>
       </div>
     </article>

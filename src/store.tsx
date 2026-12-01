@@ -1,5 +1,6 @@
 import {createContext,useContext,useState,useEffect,useRef,type ReactNode} from 'react';
 import {productById} from './data/catalog';
+import {dict,SPEECH_LANG,type Lang} from './i18n';
 
 export interface Vehicle {brand:string;model:string;year:string;engine:string}
 export type Cart=Record<string,number>;
@@ -11,6 +12,10 @@ export interface Preferences {
   currency: string;
   language: string;
   voice?: boolean;
+  /** Ajustes de accesibilidad (APF final). */
+  textSize?: 'normal'|'large'|'xlarge';
+  contrast?: boolean;
+  reduceMotion?: boolean;
 }
 
 export interface PdfDocumentData {
@@ -56,7 +61,7 @@ function persist(key:string,value:unknown){try{localStorage.setItem(key,JSON.str
 export function cleanCart(value:unknown):Cart {if(!value||typeof value!=='object'||Array.isArray(value))return {};return Object.fromEntries(Object.entries(value).filter(([id,n])=>productById.has(Number(id))&&Number.isInteger(n)&&Number(n)>0&&Number(n)<=99));}
 
 export type NoticeKind='cart'|'success'|'warn'|'error'|'info';
-export type Notice={kind:NoticeKind;title:string;text:string;href?:string;hrefLabel?:string};
+export type Notice={kind:NoticeKind;title:string;text:string;href?:string;hrefLabel?:string;action?:{label:string;run:()=>void};duration?:number};
 
 function useStore(){
  const [cart,setCart]=useState<Cart>(()=>cleanCart(read('kerscher-cart',{})));
@@ -77,12 +82,22 @@ function useStore(){
  useEffect(()=>persist('kerscher-favorites',favorites),[favorites]);
  useEffect(()=>persist('kerscher-preferences',preferences),[preferences]);
  useEffect(()=>()=>clearTimeout(timer.current),[]);
+ // Idioma del documento y ajustes de accesibilidad aplicados a toda la interfaz.
+ useEffect(()=>{
+   const root=document.documentElement;
+   root.lang=preferences.language||'es';
+   root.classList.toggle('a11y-text-large',preferences.textSize==='large');
+   root.classList.toggle('a11y-text-xlarge',preferences.textSize==='xlarge');
+   root.classList.toggle('a11y-contrast',!!preferences.contrast);
+   root.classList.toggle('a11y-reduce-motion',!!preferences.reduceMotion);
+ },[preferences]);
+ const t=dict(preferences.language);
 
  const announce=(payload:Notice|string)=>{
    const next:Notice=typeof payload==='string'?{kind:'info',title:'Aviso del taller',text:payload}:payload;
    setNotice(next);
    clearTimeout(timer.current);
-   timer.current=setTimeout(()=>setNotice(null),7000);
+   timer.current=setTimeout(()=>setNotice(null),next.duration??7000);
  };
  const clearNotice=()=>{clearTimeout(timer.current);setNotice(null);};
  
@@ -121,7 +136,7 @@ function useStore(){
    try {
      window.speechSynthesis.cancel();
      const message=new SpeechSynthesisUtterance(text);
-     message.lang='es-ES';
+     message.lang=SPEECH_LANG[(preferences.language||'es') as Lang]||'es-ES';
      message.rate=1;
      window.speechSynthesis.speak(message);
    } catch { /* Visual feedback remains available if speech is unavailable. */ }
@@ -144,18 +159,19 @@ function useStore(){
      return;
    }
    setCart({...cart,[id]:nextQty});
-   speak('Producto agregado a la cesta');
+   speak(preferences.language==='es'||!preferences.language?'Producto agregado a la cesta':t.added);
    const line=money(p.price*added);
    announce({
      kind:'cart',
-     title:added===1?'Pieza añadida a la cesta':`${added} unidades en la cesta`,
+     title:added===1?t.added:`${added} × ${t.added.toLowerCase()}`,
      text:`${p.name} · ${line}`,
      href:'#cesta',
-     hrefLabel:'Ver cesta'
+     hrefLabel:t.viewBasket
    });
  };
  const change=(id:number,n:number)=>{
    const p=productById.get(id);
+   const previous=cart[id]||0;
    setCart(c=>{
      const next={...c};
      if(n<=0) delete next[id];
@@ -163,7 +179,12 @@ function useStore(){
      return next;
    });
    if(n<=0 && p){
-     announce({kind:'info',title:'Pieza retirada',text:`${p.name} ya no está en la cesta.`});
+     // Tolerancia al error (Nielsen H3): la eliminación puede deshacerse durante 10 s.
+     announce({kind:'info',title:t.removed,text:`${p.name} ya no está en la cesta.`,duration:10000,
+       action:{label:t.undo,run:()=>{
+         setCart(c=>({...c,[id]:previous||1}));
+         announce({kind:'success',title:t.restored,text:`${p.name} vuelve a estar en la cesta.`,href:'#cesta',hrefLabel:t.viewBasket});
+       }}});
    }
  };
  const favorite=(id:number)=>{setFavorites(v=>v.includes(id)?v.filter(i=>i!==id):[...v,id]);};
@@ -177,13 +198,13 @@ function useStore(){
    persist('kerscher-cart',{});
    setDraft({name:'',surname:'',email:'',phone:'',address:'',city:'',postal:'',country:COUNTRIES.find(c=>c.code===preferences.country)?.name||'España',demo:false});
    clearNotice();
-   speak('Pedido realizado');
+   speak(preferences.language==='es'||!preferences.language?'Pedido realizado':preferences.language==='en'?'Order placed':'Bestellung aufgegeben');
    location.hash='confirmacion';
  };
 
  return {
    cart,vehicle,setVehicle,favorites,favorite,notice,clearNotice,modal,setModal,draft,setDraft,order,subtotal,add,change,announce,confirm,
-   preferences,setPreferences,money,activePdf,openPdfModal,closePdfModal
+   preferences,setPreferences,money,activePdf,openPdfModal,closePdfModal,t
  };
 }
 

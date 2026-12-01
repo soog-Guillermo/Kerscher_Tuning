@@ -1,7 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import {Icon} from './Visuals';
+import {useShop} from '../store';
 
 export default function AccountButton(){
+  const {t}=useShop();
   const dialog=useRef<HTMLDialogElement>(null);
   const [user,setUser]=useState('');
   const [email,setEmail]=useState('');
@@ -22,7 +24,7 @@ export default function AccountButton(){
   const close=()=>{const password=dialog.current?.querySelector<HTMLInputElement>('#account-password');if(password)password.value='';dialog.current?.close();trigger.current?.focus();};
   return <>
     <div className="account-control" ref={wrapper} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);}}>
-      <button ref={trigger} type="button" className="account-button light" aria-expanded={open} aria-controls="account-options" onClick={()=>setOpen(!open)}><Icon name="user"/><span>{user?'Mi cuenta':'Iniciar sesión'}</span><span className={`account-chevron ${open?'expanded':''}`} aria-hidden="true"/></button>
+      <button ref={trigger} type="button" className="account-button light" aria-expanded={open} aria-controls="account-options" onClick={()=>setOpen(!open)}><Icon name="user"/><span>{user?'Mi cuenta':t.login}</span><span className={`account-chevron ${open?'expanded':''}`} aria-hidden="true"/></button>
       {open&&<div className="account-dropdown" id="account-options">
         <p>{user?`Hola, ${user}`:'Tu cuenta Kerscher'}</p>
         {user?<><button type="button" onClick={()=>showAccount(false)}>Ver mi cuenta</button><button type="button" onClick={()=>{setUser('');setEmail('');setName('');setOpen(false);trigger.current?.focus();}}>Cerrar sesión</button></>:<><button type="button" onClick={()=>showAccount(false)}>Iniciar sesión</button><button type="button" onClick={()=>showAccount(true)}>Registrarse</button></>}

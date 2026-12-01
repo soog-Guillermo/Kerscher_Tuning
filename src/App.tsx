@@ -79,6 +79,10 @@ function Accessibility(){
           <li>Texto ampliable, diseño adaptable y avisos escritos.</li>
           <li>Controles amplios y proceso de compra con revisión previa.</li>
           <li>Avisos de voz opcionales en Preferencias. Sin gestos obligatorios ni pagos reales.</li>
+          <li>Búsqueda y navegación por voz con el botón de micrófono del buscador, siempre con confirmación escrita.</li>
+          <li>Ajustes de tamaño del texto (A, A+, A++), alto contraste y reducción de animaciones en Preferencias.</li>
+          <li>Deshacer la eliminación de una pieza de la cesta durante 10 segundos.</li>
+          <li>Pestañas técnicas operables con flechas, Inicio y Fin; idioma del documento según la preferencia.</li>
         </ul>
         <h2>Alcance</h2>
         <p>Se aplican criterios seleccionados de WCAG 2.2. Esto no constituye una certificación de conformidad. Se requiere validación específica con lectores de pantalla y participantes con discapacidad.</p>

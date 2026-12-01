@@ -8,8 +8,8 @@
 .visual .favorite:hover{background:#fff;transform:scale(1.04)}
 .visual .favorite .ui-icon{width:18px;height:18px}
 .badge{
-  position:absolute;top:12px;right:12px;background:#e33235;color:white;font-weight:800;
-  padding:7px 11px;font-size:14px;line-height:1.1;letter-spacing:-.02em;border-radius:7px;box-shadow:0 3px 10px #e3323525
+  position:absolute;top:12px;right:12px;background:#c62828;color:white;font-weight:800;
+  padding:7px 11px;font-size:14px;line-height:1.1;letter-spacing:-.02em;border-radius:7px;box-shadow:0 3px 10px #c6282825
 }
 .brand{color:#6a7178;font-size:11px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:10px;font-weight:700}
 .prices{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}

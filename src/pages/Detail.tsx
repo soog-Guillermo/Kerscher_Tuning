@@ -9,7 +9,7 @@ import {useShop} from '../store';
 export default function Detail({id}:{id:number}){
   const p=productById.get(id);
   const [qty,setQty]=useState(1);
-  const {add,setModal,favorite,favorites,money}=useShop();
+  const {add,setModal,favorite,favorites,money,t}=useShop();
 
   if(!p) return (
     <div className="container page">
@@ -77,7 +77,7 @@ export default function Detail({id}:{id:number}){
           </div>
 
           <button type="button" className="full purchase-button" onClick={()=>add(p.id,qty)} disabled={p.stock<=0}>
-            {p.stock<=0?'Sin stock':'Añadir a la cesta'}
+            {p.stock<=0?t.noStock:t.addToBasket}
           </button>
 
           <button
